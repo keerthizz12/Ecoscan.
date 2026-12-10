@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1b5e20" />
+  <link rel="manifest" href="./manifest.json" />
   <title>EcoScan – AI Plastic Waste Identification</title>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
@@ -154,6 +156,11 @@
       color: #385e46;
       margin-top: 6px;
     }
+    .pwa-note {
+      font-size: 0.88rem;
+      color: #2e4d38;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -177,6 +184,7 @@
     <div class="card">
       <h2>Key Features</h2>
       <p><strong>AI Plastic Scan:</strong> Upload or capture a photo of plastic waste to detect its type and get recycling guidance.</p>
+      <p class="pwa-note"><strong>Mobile App Ready:</strong> Open Chrome menu (⋮) → <em>Add to Home screen</em> for a quick app-like experience.</p>
     </div>
   </section>
 
@@ -402,3 +410,4 @@
 
 </body>
 </html>
+
