@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EcoScan – AI Plastic Waste Identification</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -39,34 +41,39 @@
     }
     .hero {
       text-align: center;
-      padding: 48px 20px;
+      padding: 40px 20px;
       background: linear-gradient(180deg, #e8f5e9 0%, #f2fbf5 100%);
     }
     .hero h1 {
-      font-size: 2rem;
+      font-size: 1.9rem;
       color: #1b5e20;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .hero p {
       max-width: 520px;
-      margin: 0 auto 22px;
+      margin: 0 auto 20px;
       color: #2e4d38;
     }
     .btn {
       display: inline-block;
       background-color: #2e7d32;
       color: #ffffff;
-      padding: 12px 24px;
+      padding: 12px 22px;
       border-radius: 8px;
       text-decoration: none;
       font-weight: bold;
       border: none;
       cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn:disabled {
+      background-color: #81c784;
+      cursor: not-allowed;
     }
     .section {
       max-width: 680px;
-      margin: 24px auto;
-      padding: 0 18px;
+      margin: 20px auto;
+      padding: 0 16px;
     }
     .card {
       background: #ffffff;
@@ -75,15 +82,12 @@
       padding: 20px;
       margin-bottom: 18px;
       box-shadow: 0 2px 6px rgba(27, 94, 32, 0.06);
+      text-align: center;
     }
     .card h2 {
       color: #1b5e20;
       margin-bottom: 10px;
       font-size: 1.3rem;
-    }
-    .upload-box {
-      margin-top: 12px;
-      text-align: center;
     }
     input[type="file"] {
       display: none;
@@ -94,15 +98,56 @@
     }
     #image-preview {
       max-width: 100%;
-      max-height: 280px;
+      max-height: 260px;
       border-radius: 10px;
       border: 1px solid #a5d6a7;
     }
-    #file-name {
-      margin-top: 8px;
+    .control-group {
+      margin-top: 16px;
+      text-align: left;
+    }
+    .control-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #1b5e20;
+    }
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 2px solid #d4a017;
+      font-size: 1rem;
+      background-color: #ffffff;
+      color: #163020;
+    }
+    .scan-btn-wrap {
+      margin-top: 16px;
+      text-align: center;
+    }
+    #status-text {
+      margin-top: 12px;
       font-size: 0.9rem;
       color: #2e7d32;
       font-weight: bold;
+    }
+    #result-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 10px;
+      background-color: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      text-align: left;
+      display: none;
+    }
+    #result-box h3 {
+      color: #1b5e20;
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+    #result-box p {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
     }
   </style>
 </head>
@@ -126,23 +171,48 @@
   <section id="features" class="section">
     <div class="card">
       <h2>Key Features</h2>
-      <p><strong>Image Upload &amp; Camera:</strong> Snap or upload a photo of plastic waste to inspect it and prepare for AI classification.</p>
+      <p><strong>AI Plastic Scan:</strong> Upload or capture a photo of plastic waste to detect its type and get recycling guidance.</p>
     </div>
   </section>
 
   <section id="scan" class="section">
     <div class="card">
       <h2>Scan Plastic Waste</h2>
-      <p>Select a photo from your gallery or take a picture using your phone camera.</p>
+      <p>Upload or take a photo, let AI scan it, or select a category manually.</p>
 
-      <div class="upload-box">
+      <div style="margin-top: 14px;">
         <label for="plastic-input" class="btn">Choose or Take Photo</label>
         <input type="file" id="plastic-input" accept="image/*" capture="environment" />
+      </div>
 
-        <div id="preview-container">
-          <img id="image-preview" alt="Selected plastic waste preview" />
-          <p id="file-name"></p>
-        </div>
+      <div id="preview-container">
+        <img id="image-preview" alt="Selected plastic waste preview" crossorigin="anonymous" />
+      </div>
+
+      <div class="control-group">
+        <label for="category-select">Plastic Category (AI auto-fills or choose manually):</label>
+        <select id="category-select">
+          <option value="">Select category</option>
+          <option value="PET Bottle">PET Bottle</option>
+          <option value="Plastic Bag">Plastic Bag</option>
+          <option value="Plastic Container">Plastic Container</option>
+          <option value="Plastic Packaging">Plastic Packaging</option>
+        </select>
+      </div>
+
+      <div class="scan-btn-wrap">
+        <button id="scan-btn" class="btn" type="button">Scan Waste 🔍</button>
+      </div>
+
+      <p id="status-text">Loading AI model...</p>
+
+      <div id="result-box">
+        <h3 id="result-title">🌿 EcoScan AI Result</h3>
+        <p><strong>Detected Category:</strong> <span id="res-category">-</span></p>
+        <p><strong>AI Visual Match:</strong> <span id="res-ai-label">-</span></p>
+        <p><strong>Recyclable:</strong> <span id="res-recyclable">-</span></p>
+        <p><strong>Recycling Guide:</strong> <span id="res-guide">-</span></p>
+        <p><strong>Eco Tip:</strong> <span id="res-tip">-</span></p>
       </div>
     </div>
   </section>
@@ -151,7 +221,86 @@
     const plasticInput = document.getElementById("plastic-input");
     const previewContainer = document.getElementById("preview-container");
     const imagePreview = document.getElementById("image-preview");
-    const fileNameText = document.getElementById("file-name");
+    const categorySelect = document.getElementById("category-select");
+    const scanBtn = document.getElementById("scan-btn");
+    const statusText = document.getElementById("status-text");
+    const resultBox = document.getElementById("result-box");
+
+    const resCategory = document.getElementById("res-category");
+    const resAiLabel = document.getElementById("res-ai-label");
+    const resRecyclable = document.getElementById("res-recyclable");
+    const resGuide = document.getElementById("res-guide");
+    const resTip = document.getElementById("res-tip");
+
+    let aiModel = null;
+    let imageLoaded = false;
+
+    const guides = {
+      "PET Bottle": {
+        recyclable: "Yes (widely recyclable when clean)",
+        guide: "Empty all liquid, rinse the bottle, crush it slightly, and place it in the plastic recycling bin.",
+        tip: "Carry a reusable water bottle to cut down single-use PET bottles."
+      },
+      "Plastic Bag": {
+        recyclable: "Conditional (check local collection / plastic film drop-off)",
+        guide: "Keep it clean and dry. Avoid putting loose bags inside regular curbside bins if not accepted; take to a plastic film collection point.",
+        tip: "Use a cloth or jute bag whenever you go shopping."
+      },
+      "Plastic Container": {
+        recyclable: "Often Yes (depends on plastic type and cleanliness)",
+        guide: "Remove food leftovers, wash with a little water, let it dry, and check the recycling number on the bottom.",
+        tip: "Reuse clean food containers for storing spices, grains, or small items."
+      },
+      "Plastic Packaging": {
+        recyclable: "Usually Hard to Recycle (multi-layer wrappers)",
+        guide: "Clean off food residue and check local waste rules. Multi-layer wrappers often go to general or co-processing waste streams.",
+        tip: "Prefer loose items or paper/glass packaging when possible."
+      }
+    };
+
+    function mapPredictionToCategory(className) {
+      const label = className.toLowerCase();
+      if (
+        label.includes("bottle") ||
+        label.includes("water bottle") ||
+        label.includes("pop bottle") ||
+        label.includes("beer bottle") ||
+        label.includes("wine bottle")
+      ) {
+        return "PET Bottle";
+      }
+      if (
+        label.includes("plastic bag") ||
+        label.includes("bag") ||
+        label.includes("sack") ||
+        label.includes("grocery")
+      ) {
+        return "Plastic Bag";
+      }
+      if (
+        label.includes("cup") ||
+        label.includes("mug") ||
+        label.includes("bucket") ||
+        label.includes("tub") ||
+        label.includes("container") ||
+        label.includes("jar")
+      ) {
+        return "Plastic Container";
+      }
+      return "Plastic Packaging";
+    }
+
+    async function loadModel() {
+      try {
+        scanBtn.disabled = true;
+        aiModel = await mobilenet.load();
+        statusText.textContent = "AI model ready! Upload or take a photo to scan.";
+        scanBtn.disabled = false;
+      } catch (err) {
+        statusText.textContent = "AI model failed to load. You can still select a category manually.";
+        scanBtn.disabled = false;
+      }
+    }
 
     plasticInput.addEventListener("change", function () {
       const file = this.files && this.files[0];
@@ -159,12 +308,63 @@
 
       const reader = new FileReader();
       reader.onload = function (event) {
+        imageLoaded = false;
+        imagePreview.onload = function () {
+          imageLoaded = true;
+          statusText.textContent = "Photo ready! Tap 'Scan Waste' for AI detection.";
+        };
         imagePreview.src = event.target.result;
         previewContainer.style.display = "block";
-        fileNameText.textContent = "Selected: " + file.name;
       };
       reader.readAsDataURL(file);
     });
+
+    scanBtn.addEventListener("click", async function () {
+      let chosenCategory = categorySelect.value;
+      let aiPredictionText = "Manual selection only";
+
+      if (imageLoaded && aiModel) {
+        try {
+          scanBtn.disabled = true;
+          statusText.textContent = "AI is analyzing your photo...";
+          const predictions = await aiModel.classify(imagePreview);
+
+          if (predictions && predictions.length > 0) {
+            const top = predictions[0];
+            const confidencePct = (top.probability * 100).toFixed(1);
+            aiPredictionText = `${top.className} (${confidencePct}%)`;
+
+            const mapped = mapPredictionToCategory(top.className);
+            if (!chosenCategory) {
+              chosenCategory = mapped;
+              categorySelect.value = mapped;
+            }
+          }
+        } catch (err) {
+          aiPredictionText = "Could not run AI on this image";
+        } finally {
+          scanBtn.disabled = false;
+        }
+      }
+
+      if (!chosenCategory) {
+        chosenCategory = "Plastic Packaging";
+        categorySelect.value = chosenCategory;
+      }
+
+      const info = guides[chosenCategory] || guides["Plastic Packaging"];
+
+      resCategory.textContent = chosenCategory;
+      resAiLabel.textContent = aiPredictionText;
+      resRecyclable.textContent = info.recyclable;
+      resGuide.textContent = info.guide;
+      resTip.textContent = info.tip;
+
+      resultBox.style.display = "block";
+      statusText.textContent = "Scan complete!";
+    });
+
+    loadModel();
   </script>
 
 </body>
