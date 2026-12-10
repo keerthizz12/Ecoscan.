@@ -184,7 +184,7 @@
     <div class="card">
       <h2>Key Features</h2>
       <p><strong>AI Plastic Scan:</strong> Upload or capture a photo of plastic waste to detect its type and get recycling guidance.</p>
-      <p class="pwa-note"><strong>Mobile App Ready:</strong> Open Chrome menu (⋮) → <em>Add to Home screen</em> for a quick app-like experience.</p>
+      <p class="pwa-note"><strong>Installable Mobile App:</strong> Open Chrome menu (⋮) → <em>Install app</em> or <em>Add to Home screen</em>.</p>
     </div>
   </section>
 
@@ -232,6 +232,12 @@
   </section>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
     const plasticInput = document.getElementById("plastic-input");
     const previewContainer = document.getElementById("preview-container");
     const imagePreview = document.getElementById("image-preview");
@@ -410,4 +416,3 @@
 
 </body>
 </html>
-
