@@ -9,3 +9,11 @@
   "theme_color": "#1b5e20",
   "orientation": "portrait"
 }
+{
+  "name": "EcoScan",
+  "short_name": "EcoScan",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2fbf5",
+  "theme_color": "#1b5e20"
+}
