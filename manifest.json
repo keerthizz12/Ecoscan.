@@ -1,0 +1,11 @@
+{
+  "name": "EcoScan – AI Plastic Waste Guide",
+  "short_name": "EcoScan",
+  "description": "Identify plastic waste types using AI and learn recycling steps on mobile.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2fbf5",
+  "theme_color": "#1b5e20",
+  "orientation": "portrait"
+}
