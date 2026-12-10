@@ -149,6 +149,11 @@
       margin-bottom: 8px;
       font-size: 0.95rem;
     }
+    .top-guesses {
+      font-size: 0.85rem;
+      color: #385e46;
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
@@ -190,7 +195,7 @@
       </div>
 
       <div class="control-group">
-        <label for="category-select">Plastic Category (AI auto-fills or choose manually):</label>
+        <label for="category-select">Plastic Category (AI updates automatically or choose manually):</label>
         <select id="category-select">
           <option value="">Select category</option>
           <option value="PET Bottle">PET Bottle</option>
@@ -210,6 +215,7 @@
         <h3 id="result-title">🌿 EcoScan AI Result</h3>
         <p><strong>Detected Category:</strong> <span id="res-category">-</span></p>
         <p><strong>AI Visual Match:</strong> <span id="res-ai-label">-</span></p>
+        <p class="top-guesses"><strong>Top AI Guesses:</strong> <span id="res-top-list">-</span></p>
         <p><strong>Recyclable:</strong> <span id="res-recyclable">-</span></p>
         <p><strong>Recycling Guide:</strong> <span id="res-guide">-</span></p>
         <p><strong>Eco Tip:</strong> <span id="res-tip">-</span></p>
@@ -228,12 +234,15 @@
 
     const resCategory = document.getElementById("res-category");
     const resAiLabel = document.getElementById("res-ai-label");
+    const resTopList = document.getElementById("res-top-list");
     const resRecyclable = document.getElementById("res-recyclable");
     const resGuide = document.getElementById("res-guide");
     const resTip = document.getElementById("res-tip");
 
     let aiModel = null;
     let imageLoaded = false;
+    let lastAiLabel = "Manual selection only";
+    let lastTopGuesses = "N/A";
 
     const guides = {
       "PET Bottle": {
@@ -258,36 +267,60 @@
       }
     };
 
-    function mapPredictionToCategory(className) {
-      const label = className.toLowerCase();
+    function mapPredictionsToCategory(predictions) {
+      if (!predictions || predictions.length === 0) return "Plastic Packaging";
+
+      const combined = predictions.map(p => p.className.toLowerCase()).join(" | ");
+
       if (
-        label.includes("bottle") ||
-        label.includes("water bottle") ||
-        label.includes("pop bottle") ||
-        label.includes("beer bottle") ||
-        label.includes("wine bottle")
+        combined.includes("bottle") ||
+        combined.includes("water bottle") ||
+        combined.includes("pop bottle") ||
+        combined.includes("beer bottle") ||
+        combined.includes("wine bottle") ||
+        combined.includes("pill bottle") ||
+        combined.includes("lotion") ||
+        combined.includes("shampoo")
       ) {
         return "PET Bottle";
       }
+
       if (
-        label.includes("plastic bag") ||
-        label.includes("bag") ||
-        label.includes("sack") ||
-        label.includes("grocery")
+        combined.includes("plastic bag") ||
+        combined.includes("bag") ||
+        combined.includes("sack") ||
+        combined.includes("grocery") ||
+        combined.includes("shopping")
       ) {
         return "Plastic Bag";
       }
+
       if (
-        label.includes("cup") ||
-        label.includes("mug") ||
-        label.includes("bucket") ||
-        label.includes("tub") ||
-        label.includes("container") ||
-        label.includes("jar")
+        combined.includes("cup") ||
+        combined.includes("mug") ||
+        combined.includes("bucket") ||
+        combined.includes("tub") ||
+        combined.includes("container") ||
+        combined.includes("jar") ||
+        combined.includes("jug") ||
+        combined.includes("canister") ||
+        combined.includes("tupperware")
       ) {
         return "Plastic Container";
       }
+
       return "Plastic Packaging";
+    }
+
+    function renderResult(chosenCategory) {
+      const info = guides[chosenCategory] || guides["Plastic Packaging"];
+      resCategory.textContent = chosenCategory;
+      resAiLabel.textContent = lastAiLabel;
+      resTopList.textContent = lastTopGuesses;
+      resRecyclable.textContent = info.recyclable;
+      resGuide.textContent = info.guide;
+      resTip.textContent = info.tip;
+      resultBox.style.display = "block";
     }
 
     async function loadModel() {
@@ -319,29 +352,37 @@
       reader.readAsDataURL(file);
     });
 
+    categorySelect.addEventListener("change", function () {
+      if (this.value && resultBox.style.display === "block") {
+        renderResult(this.value);
+        statusText.textContent = "Category updated!";
+      }
+    });
+
     scanBtn.addEventListener("click", async function () {
       let chosenCategory = categorySelect.value;
-      let aiPredictionText = "Manual selection only";
 
       if (imageLoaded && aiModel) {
         try {
           scanBtn.disabled = true;
           statusText.textContent = "AI is analyzing your photo...";
-          const predictions = await aiModel.classify(imagePreview);
+          const predictions = await aiModel.classify(imagePreview, 3);
 
           if (predictions && predictions.length > 0) {
             const top = predictions[0];
-            const confidencePct = (top.probability * 100).toFixed(1);
-            aiPredictionText = `${top.className} (${confidencePct}%)`;
+            const topPct = (top.probability * 100).toFixed(1);
+            lastAiLabel = `${top.className} (${topPct}%)`;
+            lastTopGuesses = predictions
+              .map(p => `${p.className} (${(p.probability * 100).toFixed(1)}%)`)
+              .join(", ");
 
-            const mapped = mapPredictionToCategory(top.className);
-            if (!chosenCategory) {
-              chosenCategory = mapped;
-              categorySelect.value = mapped;
-            }
+            const mapped = mapPredictionsToCategory(predictions);
+            chosenCategory = mapped;
+            categorySelect.value = mapped;
           }
         } catch (err) {
-          aiPredictionText = "Could not run AI on this image";
+          lastAiLabel = "Could not run AI on this image";
+          lastTopGuesses = "N/A";
         } finally {
           scanBtn.disabled = false;
         }
@@ -352,15 +393,7 @@
         categorySelect.value = chosenCategory;
       }
 
-      const info = guides[chosenCategory] || guides["Plastic Packaging"];
-
-      resCategory.textContent = chosenCategory;
-      resAiLabel.textContent = aiPredictionText;
-      resRecyclable.textContent = info.recyclable;
-      resGuide.textContent = info.guide;
-      resTip.textContent = info.tip;
-
-      resultBox.style.display = "block";
+      renderResult(chosenCategory);
       statusText.textContent = "Scan complete!";
     });
 
