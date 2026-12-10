@@ -258,28 +258,30 @@
     let lastAiLabel = "Manual selection only";
     let lastTopGuesses = "N/A";
 
-    const guides = {
+    const guides =     const guides = {
       "PET Bottle": {
-        recyclable: "Yes (widely recyclable when clean)",
-        guide: "Empty all liquid, rinse the bottle, crush it slightly, and place it in the plastic recycling bin.",
-        tip: "Carry a reusable water bottle to cut down single-use PET bottles."
+        recyclable: "Yes — Recyclable (rinse & flatten before disposal)",
+        guide: "Empty all liquid, rinse with a little water, remove cap if required locally, crush slightly to save space, and place in the plastic recycling bin.",
+        tip: "Switching to a reusable bottle prevents dozens of single-use PET bottles every month."
       },
       "Plastic Bag": {
-        recyclable: "Conditional (check local collection / plastic film drop-off)",
-        guide: "Keep it clean and dry. Avoid putting loose bags inside regular curbside bins if not accepted; take to a plastic film collection point.",
-        tip: "Use a cloth or jute bag whenever you go shopping."
+        recyclable: "Conditional — Do not toss loose bags in regular recycling bins",
+        guide: "Keep the bag clean and dry. Take it to a dedicated plastic film or grocery bag drop-off point instead of mixing with loose recyclables.",
+        tip: "Keep a foldable cloth or jute bag handy in your bag or vehicle for daily shopping."
       },
       "Plastic Container": {
-        recyclable: "Often Yes (depends on plastic type and cleanliness)",
-        guide: "Remove food leftovers, wash with a little water, let it dry, and check the recycling number on the bottom.",
-        tip: "Reuse clean food containers for storing spices, grains, or small items."
+        recyclable: "Often Yes — Clean food residue & check resin code",
+        guide: "Scrape or rinse out food leftovers, let it air-dry, and check the recycling number (#1–#7) on the bottom before recycling.",
+        tip: "Reuse sturdy food containers to organize spices, grains, or small everyday items."
       },
       "Plastic Packaging": {
-        recyclable: "Usually Hard to Recycle (multi-layer wrappers)",
-        guide: "Clean off food residue and check local waste rules. Multi-layer wrappers often go to general or co-processing waste streams.",
-        tip: "Prefer loose items or paper/glass packaging when possible."
+        recyclable: "Hard to Recycle — Check local waste/co-processing rules",
+        guide: "Wipe off food residue and check local municipal or collection guidelines, as multi-layer wrappers often need specialized handling.",
+        tip: "Choose loose produce or paper/glass packs when possible to reduce multi-layer plastic waste."
       }
     };
+    
+    
 
     function mapPredictionsToCategory(predictions) {
       if (!predictions || predictions.length === 0) return "Plastic Packaging";
