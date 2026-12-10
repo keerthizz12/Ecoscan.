@@ -1,14 +1,335 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>EcoScan</title>
-</head>
-<body>
-    <h1>♻️ Welcome to EcoScan</h1>
-    <h2>Make Our Planet Cleaner!</h2>
-    <p>AI-Based Plastic Waste Identification & Recycling Guide</p>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoScan - Save Earth</title>
 
-    <button>Start Scanning</button>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f8f1;
+  color: #193b2a;
+}
+
+header {
+  background: #145c37;
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 12px;
+  font-size: 13px;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 20px;
+  background: linear-gradient(135deg, #dff4dc, #a9dfb0);
+}
+
+.hero h1 {
+  font-size: 35px;
+  margin-bottom: 15px;
+  color: #145c37;
+}
+
+.hero p {
+  line-height: 1.7;
+  max-width: 550px;
+  margin: auto;
+}
+
+.btn {
+  background: #168348;
+  color: white;
+  border: none;
+  padding: 13px 25px;
+  border-radius: 25px;
+  font-size: 16px;
+  margin-top: 22px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #0d6034;
+}
+
+section {
+  padding: 45px 18px;
+  text-align: center;
+}
+
+h2 {
+  color: #145c37;
+  margin-bottom: 20px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.card {
+  background: white;
+  padding: 25px 18px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #00000012;
+}
+
+.card .emoji {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.card p {
+  margin-top: 10px;
+  line-height: 1.5;
+  color: #52665a;
+}
+
+.scan-box {
+  max-width: 550px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px #00000012;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  border: 1px solid #b9d5bd;
+  border-radius: 9px;
+  background: white;
+}
+
+#preview {
+  max-width: 100%;
+  max-height: 260px;
+  margin-top: 18px;
+  border-radius: 12px;
+  display: none;
+}
+
+#result {
+  margin-top: 20px;
+  padding: 18px;
+  background: #e4f5e6;
+  border-radius: 12px;
+  line-height: 1.7;
+  display: none;
+}
+
+.tips {
+  background: #e2f3df;
+}
+
+footer {
+  background: #145c37;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  line-height: 1.8;
+}
+
+@media(max-width: 450px) {
+  .hero h1 {
+    font-size: 28px;
+  }
+
+  nav a {
+    font-size: 11px;
+    margin-left: 5px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♻️ EcoScan</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#features">Features</a>
+    <a href="#scan">Scan</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <h1>🌍 Make Our Planet Cleaner!</h1>
+  <p>
+    Welcome to EcoScan – Your smart recycling companion.
+    Identify plastic waste, learn recycling methods
+    and help protect our beautiful planet.
+  </p>
+  <button class="btn"
+    onclick="document.getElementById('scan').scrollIntoView({behavior:'smooth'})">
+    Start Scanning ♻️
+  </button>
+</div>
+
+<section id="features">
+  <h2>Our Features 🌱</h2>
+
+  <div class="features">
+    <div class="card">
+      <div class="emoji">📸</div>
+      <h3>Image Upload</h3>
+      <p>Upload a photo of plastic waste for analysis.</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🔍</div>
+      <h3>Waste Identification</h3>
+      <p>Explore different plastic waste categories.</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">♻️</div>
+      <h3>Recycling Guide</h3>
+      <p>Learn how to dispose and recycle waste properly.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scan">
+  <h2>Scan Your Plastic Waste 📷</h2>
+
+  <div class="scan-box">
+    <p>Upload an image of your waste item.</p>
+
+    <input type="file" id="imageInput" accept="image/*">
+
+    <img id="preview" alt="Uploaded waste preview">
+
+    <p style="margin-top:20px">
+      Select the waste category for this demo:
+    </p>
+
+    <select id="category">
+      <option value="">Select category</option>
+      <option value="PET Bottle">PET Bottle</option>
+      <option value="Plastic Bag">Plastic Bag</option>
+      <option value="Plastic Container">Plastic Container</option>
+      <option value="Plastic Packaging">Plastic Packaging</option>
+    </select>
+
+    <button class="btn" onclick="scanWaste()">
+      Scan Waste 🔍
+    </button>
+
+    <div id="result"></div>
+  </div>
+</section>
+
+<section class="tips">
+  <h2>Eco-Friendly Tips 💚</h2>
+
+  <div class="features">
+    <div class="card">
+      <div class="emoji">🛍️</div>
+      <h3>Use Reusable Bags</h3>
+      <p>Avoid single-use plastic bags.</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🚰</div>
+      <h3>Reusable Bottles</h3>
+      <p>Carry a reusable water bottle.</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🌳</div>
+      <h3>Protect Nature</h3>
+      <p>Keep your surroundings clean.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h3>♻️ EcoScan</h3>
+  <p>Small Steps, Big Change!</p>
+  <p>Save Earth 🌍 Save Future 💚</p>
+  <p>Hackathon Project</p>
+</footer>
+
+<script>
+const imageInput = document.getElementById("imageInput");
+
+imageInput.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (file) {
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image.");
+      this.value = "";
+      return;
+    }
+
+    const preview = document.getElementById("preview");
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+
+    document.getElementById("result").style.display = "none";
+  }
+});
+
+function scanWaste() {
+  const file = imageInput.files[0];
+  const category = document.getElementById("category").value;
+  const result = document.getElementById("result");
+
+  if (!file) {
+    alert("Please upload a waste image first!");
+    return;
+  }
+
+  if (!category) {
+    alert("Please select a waste category!");
+    return;
+  }
+
+  const guides = {
+    "PET Bottle": "Empty the bottle, rinse it, and check local PET recycling facilities. Follow local cap and label instructions.",
+    "Plastic Bag": "Keep it clean and dry. Take it to a plastic film collection point if accepted locally.",
+    "Plastic Container": "Empty and rinse it. Check the recycling symbol and local collection rules.",
+    "Plastic Packaging": "Separate clean recyclable packaging where accepted. Flexible packaging may need a special collection point."
+  };
+
+  result.innerHTML =
+    "<h3>🌿 EcoScan Demo Result</h3>" +
+    "<p><b>Selected Category:</b> " + category + "</p>" +
+    "<p><b>Recycling Guide:</b> " + guides[category] + "</p>" +
+    "<p><b>Note:</b> This is a demonstration based on your selected category, not AI image recognition.</p>";
+
+  result.style.display = "block";
+}
+</script>
+
 </body>
 </html>
